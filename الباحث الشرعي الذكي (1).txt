@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الباحث الشرعي الذكي — مختبر البحث والتحقيق في كتب التراث</title>
+<style>
+  :root {
+    --bg: #f6f4ee;
+    --card: #fffdf9;
+    --ink: #2b2a24;
+    --muted: #7a766a;
+    --line: #e3ded2;
+    --accent: #47694f;
+    --accent-soft: #e8efe8;
+    --warn: #8a5a1e;
+    --warn-soft: #f7efdd;
+    --danger: #8c3b30;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); margin: 0;
+    font-family: "Amiri", "Noto Naskh Arabic", "Scheherazade New", "Traditional Arabic", serif;
+    line-height: 1.9; font-size: 1.05rem;
+  }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 16px 10px; text-align: center; }
+  header h1 { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--accent); }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px; max-width: 780px; margin: 0 auto; }
+  nav button {
+    font: inherit; font-size: .95rem; padding: 9px 4px; border-radius: 10px;
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+  main { max-width: 780px; margin: 0 auto; padding: 0 12px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 16px; margin-top: 16px; box-shadow: 0 1px 3px rgba(60,55,40,.06); }
+  .card h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--accent); }
+  .hint { color: var(--muted); font-size: .88rem; margin: 4px 0 12px; }
+  label { display: block; font-size: .9rem; font-weight: 700; margin: 10px 0 3px; }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px;
+    font: inherit; font-size: .98rem; background: #fcfaf5; color: var(--ink);
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background: #fff; }
+  textarea { resize: vertical; min-height: 110px; line-height: 2; }
+  button.btn {
+    font: inherit; font-size: .98rem; padding: 10px 18px; border-radius: 10px; cursor: pointer;
+    border: none; background: var(--accent); color: #fff; margin-top: 12px; width: 100%;
+  }
+  button.btn.secondary { background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--accent); }
+  button.btn.danger { background: #fff; color: var(--danger); border: 1.5px solid var(--danger); }
+  button.btn.small { width: auto; padding: 6px 14px; font-size: .88rem; margin-top: 0; }
+  button.btn:disabled { opacity: .5; cursor: default; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+  .msg { border-radius: 10px; padding: 10px 14px; margin-top: 10px; font-size: .92rem; display: none; }
+  .msg.ok { display: block; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+  .msg.err { display: block; background: #f9ece9; color: var(--danger); border: 1px solid var(--danger); }
+  .msg.info { display: block; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+  .bar { height: 12px; background: var(--line); border-radius: 8px; overflow: hidden; margin-top: 10px; display: none; }
+  .bar i { display: block; height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
+  .status { color: var(--muted); font-size: .88rem; margin-top: 6px; min-height: 1.4em; }
+  mark { background: #f2d98c; color: inherit; padding: 0 2px; border-radius: 3px; }
+  .book { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; background: #fff; }
+  .book .meta { color: var(--muted); font-size: .84rem; margin: 6px 0; }
+  .book .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .book .actions .btn { width: auto; margin-top: 0; padding: 6px 14px; font-size: .87rem; }
+  .badge { display: inline-block; font-size: .78rem; padding: 1px 10px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); margin-inline-start: 6px; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .result { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; background: #fff; }
+  .result .cite { color: var(--muted); font-size: .85rem; margin-bottom: 6px; }
+  .result .snippet { background: #fcfaf5; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 1.02rem; }
+  .reader-text { white-space: pre-wrap; background: #fffef9; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 12px; font-size: 1.1rem; min-height: 60px; }
+  canvas { max-width: 100%; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; display: none; }
+  .cite-line { background: var(--accent-soft); border-radius: 10px; padding: 9px 14px; margin-top: 12px; font-size: .95rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+  .radio-line { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0; font-size: .95rem; }
+  .radio-line label { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin: 0; }
+  .seg { border-bottom: 1px dashed var(--line); padding: 8px 0; }
+  .seg .cite { color: var(--muted); font-size: .84rem; }
+  .footer-note { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 30px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>الباحث الشرعي الذكي</h1>
+  <p>مختبر البحث والتحقيق في كتب التراث — كل المعالجة تجري في جهازك، ولا يُرفع أي نص إلى أي خدمة خارجية.</p>
+</header>
+
+<nav>
+  <button data-tab="library" class="active">📚 مكتبتي</button>
+  <button data-tab="search">🔍 البحث</button>
+  <button data-tab="reader">📖 القارئ</button>
+  <button data-tab="verifier">✅ مدقّق النقل</button>
+</nav>
+
+<main>
+
+<section id="tab-library">
+  <div class="card">
+    <h2>مكتبتي</h2>
+    <p class="hint">ارفع ملفات PDF من جهازك، ثم تُستخرج نصوص صفحاتها وتُخزَّن في متصفحك (IndexedDB) ليعمل البحث والتحقق عليها. الكتب الكبيرة تُفهرس على دفعات دون تجميد الصفحة.</p>
+    <input type="file" id="lib-files" accept=".pdf,application/pdf" multiple>
+    <div class="bar" id="lib-bar-wrap"><i id="lib-bar"></i></div>
+    <div class="status" id="lib-status"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn small" id="lib-cancel" style="display:none;">إلغاء الفهرسة</button>
+      <button class="btn small secondary" id="lib-demo">إنشاء كتاب تجريبي (بيانات اصطناعية)</button>
+    </div>
+    <div class="msg" id="lib-msg"></div>
+    <div id="lib-list"></div>
+  </div>
+</section>
+
+<section id="tab-search" class="hidden">
+  <div class="card">
+    <h2>البحث في المكتبة</h2>
+    <p class="hint">ابحث في نصوص الصفحات المفهرسة. النتائج تعرض النص الأصلي كما استُخرج دون أي إعادة صياغة.</p>
+    <label for="se-q">عبارة البحث</label>
+    <input type="text" id="se-q" placeholder="مثال: العلم في الصغر كالنقش على الحجر">
+    <div class="radio-line">
+      <label><input type="radio" name="se-mode" value="phrase" checked> عبارة حرفية متصلة</label>
+      <label><input type="radio" name="se-mode" value="and"> كل الكلمات بأي ترتيب</label>
+    </div>
+    <div class="radio-line">
+      <label><input type="checkbox" id="se-expanded"> بحث موسّع (يحذف السوابق واللواحق — تقريبي قد يخطئ)</label>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="se-book">النطاق</label>
+        <select id="se-book"><option value="">كل الكتب</option></select>
+      </div>
+      <div>
+        <label for="se-from">نطاق صفحات PDF (اختياري)</label>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="number" id="se-from" min="1" placeholder="من">
+          <input type="number" id="se-to" min="1" placeholder="إلى">
+        </div>
+      </div>
+    </div>
+    <button class="btn" id="se-go">🔍 بحث</button>
+    <div class="bar" id="se-bar-wrap"><i id="se-bar"></i></div>
+    <div class="status" id="se-status"></div>
+    <div class="msg" id="se-msg"></div>
+    <div id="se-results"></div>
+  </div>
+</section>
+
+<section id="tab-reader" class="hidden">
+  <div class="card">
+    <h2>القارئ</h2>
+    <p class="hint">نص الصفحة كما استُخرج، مع إمكانية عرض صورة الصفحة الأصلية للمقارنة، لأن الاستخراج قد يخطئ.</p>
+    <div class="row2">
+      <div>
+        <label for="rd-book">الكتاب</label>
+        <select id="rd-book"></select>
+      </div>
+      <div>
+        <label for="rd-page">رقم صفحة PDF</label>
+        <div style="display:flex;gap:6px;">
+          <input type="number" id="rd-page" min="1" value="1">
+          <button class="btn small secondary" id="rd-go" style="margin-top:0;">انتقال</button>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button class="btn small secondary" id="rd-prev">▶ السابق</button>
+      <button class="btn small secondary" id="rd-next">التالي ◀</button>
+    </div>
+    <div class="cite-line">
+      <span id="rd-cite"></span>
+      <button class="btn small secondary" id="rd-cite-copy">نسخ التوثيق</button>
+    </div>
+    <div class="reader-text" id="rd-text"></div>
+    <button class="btn secondary" id="rd-img-btn">🖼️ عرض صورة الصفحة</button>
+    <canvas id="rd-canvas"></canvas>
+    <div class="msg" id="rd-msg"></div>
+  </div>
+  <div class="card">
+    <h2>استخراج نصوص محددة</h2>
+    <p class="hint">من النص المفهرس المخزّن، مع رأس توثيق لكل صفحة.</p>
+    <div class="radio-line">
+      <label><input type="radio" name="ex-mode" value="one" checked> صفحة واحدة</label>
+      <label><input type="radio" name="ex-mode" value="range"> نطاق</label>
+      <label><input type="radio" name="ex-mode" value="list"> صفحات متفرقة</label>
+    </div>
+    <div class="row2">
+      <input type="number" id="ex-one" min="1" value="1" placeholder="رقم الصفحة">
+      <input type="text" id="ex-list" class="hidden" placeholder="مثال: 5,12,18">
+    </div>
+    <div class="row2 hidden" id="ex-range" style="margin-top:10px;">
+      <input type="number" id="ex-from" min="1" placeholder="من صفحة">
+      <input type="number" id="ex-to" min="1" placeholder="إلى صفحة">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn small" id="ex-copy">نسخ النص المحدد</button>
+      <button class="btn small secondary" id="ex-download">تنزيل TXT</button>
+    </div>
+    <div class="msg" id="ex-msg"></div>
+  </div>
+</section>
+
+<section id="tab-verifier" class="hidden">
+  <div class="card">
+    <h2>مدقّق النقل</h2>
+    <p class="hint">الصق نصًا منقولًا ليُبحث عنه حرفيًا في نصوص كتبك المرفوعة بعد التطبيع. لا يُنسب نص إلى كتاب إلا إذا وُجد فعلًا في نص صفحاته وحُدد موضعه.</p>
+    <label for="vf-text">النص المنقول</label>
+    <textarea id="vf-text" placeholder="الصق هنا النص المراد التحقق من نقله..."></textarea>
+    <div class="row2">
+      <div>
+        <label for="vf-book">النطاق</label>
+        <select id="vf-book"><option value="">كل الكتب</option></select>
+      </div>
+      <div>
+        <label for="vf-from">صفحة أو نطاق (اختياري)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="number" id="vf-from" min="1" placeholder="من">
+          <input type="number" id="vf-to" min="1" placeholder="إلى">
+        </div>
+      </div>
+    </div>
+    <button class="btn" id="vf-go">✅ تحقق من النقل</button>
+    <div class="bar" id="vf-bar-wrap"><i id="vf-bar"></i></div>
+    <div class="status" id="vf-status"></div>
+    <div class="msg info" id="vf-warn">تنبيه: العثور على النص في مصادر مرفوعة لا يعني صحته (حديثًا أو أثرًا) ولا نسبته إلى المؤلف الأصلي — إنما يعني وجوده في هذه الملفات فقط. وعدم العثور عليه لا يعني عدم وجوده في كتب لم ترفعها بعد.</div>
+    <div class="msg" id="vf-msg"></div>
+    <div id="vf-results"></div>
+  </div>
+</section>
+
+<p class="footer-note">الباحث الشرعي الذكي — المرحلة الأولى — يعمل محليًا في متصفحك بالكامل.</p>
+
+</main>
+
+<script>
+"use strict";
+
+function el(id) { return document.getElementById(id); }
+function showMsg(id, text, kind) {
+  const m = el(id);
+  m.className = "msg " + (kind || "info");
+  m.textContent = text;
+}
+function hideMsg(id) { el(id).className = "msg"; }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms || 0)); }
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+const PDFJS_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+let pdfjsApi = null;
+function _injectPdfJs(api) { pdfjsApi = api; }
+function ensurePdfJs() {
+  if (pdfjsApi) return Promise.resolve(pdfjsApi);
+  if (typeof window === "undefined" || typeof document === "undefined" || !document.createElement) {
+    return Promise.reject(new Error("لا توجد بيئة متصفح لتحميل مكتبة PDF.js"));
+  }
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.js";
+    pdfjsApi = window.pdfjsLib;
+    return Promise.resolve(pdfjsApi);
+  }
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = PDFJS_BASE + "pdf.min.js";
+    s.onload = () => {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.js";
+        pdfjsApi = window.pdfjsLib;
+        resolve(pdfjsApi);
+      } else {
+        reject(new Error("حُمّلت مكتبة PDF.js لكنها لم تعمل — أعد تحميل الصفحة وحاول مجددًا"));
+      }
+    };
+    s.onerror = () => reject(new Error("تعذّر تحميل مكتبة PDF.js من الإنترنت (cdnjs) — تحقق من اتصالك بالشبكة وأعد المحاولة"));
+    document.head.appendChild(s);
+  });
+}
+function loadPdfDocument(data) {
+  return ensurePdfJs().then(api => api.getDocument({
+    data,
+    cMapUrl: PDFJS_BASE + "cmaps/",
+    cMapPacked: true
+  }).promise);
+}
+
+let dbPromise = null;
+function openDb() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("متصفحك لا يدعم التخزين المحلي (IndexedDB) — جرّب متصفحًا حديثًا مثل كروم"));
+      return;
+    }
+    const req = indexedDB.open("baahith_sharai", 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      db.createObjectStore("books", { keyPath: "id" });
+      const ps = db.createObjectStore("pages", { keyPath: ["bookId", "page"] });
+      ps.createIndex("bookId", "bookId", { unique: false });
+      db.createObjectStore("files", { keyPath: "bookId" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(new Error("فشل فتح قاعدة البيانات المحلية: " + (req.error && req.error.message)));
+  }).catch(e => { dbPromise = null; throw e; });
+  return dbPromise;
+}
+function prom(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbPut(store, val) { const db = await openDb(); return prom(db.transaction(store, "readwrite").objectStore(store).put(val)); }
+async function dbGet(store, key) { const db = await openDb(); return prom(db.transaction(store).objectStore(store).get(key)); }
+async function dbGetAll(store) { const db = await openDb(); return prom(db.transaction(store).objectStore(store).getAll()); }
+async function dbDel(store, key) { const db = await openDb(); return prom(db.transaction(store, "readwrite").objectStore(store).delete(key)); }
+
+async function pdfPageText(pdf, p) {
+  const page = await pdf.getPage(p);
+  const tc = await page.getTextContent();
+  if (!tc.items.length) return { text: "", empty: true };
+  const vp = page.getViewport({ scale: 1 });
+  let arCount = 0, latCount = 0;
+  for (const it of tc.items) {
+    const ar = it.str.match(/[\u0600-\u06ff]/g);
+    if (ar) arCount += ar.length;
+    const la = it.str.match(/[A-Za-z]/g);
+    if (la) latCount += la.length;
+  }
+  const rtl = arCount > 0 && arCount >= latCount;
+  const isMarkStr = s => /^[\u064b-\u0652\u0670]+$/.test(s);
+  const lines = [];
+  for (const it of tc.items) {
+    if (!it.str.trim()) continue;
+    const y = Math.round(it.transform[5]);
+    const h = Math.abs(it.transform[3]) || Math.abs(it.transform[0]) || 10;
+    const part = { str: it.str, x: it.transform[4], w: it.width || 0, h };
+    const last = lines[lines.length - 1];
+    if (last && Math.abs(last.y - y) <= 2) { last.parts.push(part); last.h = Math.max(last.h, h); }
+    else lines.push({ y, h, parts: [part] });
+  }
+  for (const l of lines) {
+    for (let i = 0; i < l.parts.length; i++) {
+      const cur = l.parts[i];
+      if (cur.w === 0 && isMarkStr(cur.str)) {
+        const marks = [cur];
+        let k = i + 1;
+        while (k < l.parts.length && l.parts[k].w === 0 && isMarkStr(l.parts[k].str)) { marks.push(l.parts[k]); k++; }
+        const nxt = l.parts[k];
+        if (nxt && Math.abs(nxt.x - cur.x) < 0.5) {
+          nxt.str = nxt.str + marks.map(mk => mk.str).join("");
+          l.parts.splice(i, marks.length);
+          i--;
+        }
+      }
+    }
+  }
+  if (!lines.length) return { text: "", empty: true };
+  const hs = lines.map(l => l.h).sort((a, b) => a - b);
+  const med = hs[Math.floor(hs.length / 2)] || 10;
+  lines.sort((a, b) => b.y - a.y);
+  const body = [];
+  const notes = [];
+  const pageNumRe = /^[\d\u0660-\u0669\u06f0-\u06f9\s.,\u066b\u066c-]+$/;
+  for (const l of lines) {
+    const ordered = l.parts.slice().sort((a, b) => rtl ? b.x - a.x : a.x - b.x);
+    let lineText = "";
+    for (let j = 0; j < ordered.length; j++) {
+      if (!j) { lineText = ordered[0].str; continue; }
+      const prev = ordered[j - 1], cur = ordered[j];
+      const gap = rtl ? (prev.x - (cur.x + cur.w)) : (cur.x - (prev.x + prev.w));
+      const isDiacritic = cur.w === 0 && /[\u064b-\u0652\u0670]/.test(cur.str);
+      lineText += (isDiacritic ? "" : (gap > cur.h * 0.18 ? " " : "")) + cur.str;
+    }
+    lineText = lineText.replace(/\s+/g, " ").replace(/\s+([\u064b-\u0652\u0670])/g, "$1").replace(/[\u200e\u200f\ufeff]/g, "").trim();
+    if (!lineText) continue;
+    if (pageNumRe.test(lineText)) { body.push(lineText); continue; }
+    if (l.h < med * 0.82 && l.y < vp.height * 0.22) notes.push(lineText);
+    else if (l.h >= med * 1.4 && lineText.length < 90) body.push("## " + lineText);
+    else body.push(lineText);
+  }
+  let text = body.join("\n");
+  if (notes.length) text += "\n\n" + notes.map(n => "⹂حاشية⹃ " + n).join("\n");
+  return { text, empty: false };
+}
+
+const PUNCT_RE = /[\u060c\u061b\u061f.,:;!؟?«»"'\u2018\u2019\u201c\u201d()\[\]{}…\u2013\u2014\-*|\/\\%·]/;
+function normBuild(s, stripPunct) {
+  const chars = [], map = [];
+  let lastSpace = true;
+  for (let i = 0; i < s.length; i++) {
+    let c = s[i];
+    const d = c.codePointAt(0);
+    if ((d >= 0x064b && d <= 0x065f) || d === 0x0670 || d === 0x0640 || (d >= 0x06d6 && d <= 0x06ed)) continue;
+    if ((d >= 0x200b && d <= 0x200f) || (d >= 0x202a && d <= 0x202e) || d === 0xfeff || d === 0x00ad) continue;
+    if (d === 0x00a0 || c === "\t" || c === "\n" || c === "\r" || c === " ") {
+      if (!lastSpace) { chars.push(" "); map.push(i); lastSpace = true; }
+      continue;
+    }
+    let nc = c;
+    if (d >= 0x0660 && d <= 0x0669) nc = String.fromCharCode(48 + d - 0x0660);
+    else if (d >= 0x06f0 && d <= 0x06f9) nc = String.fromCharCode(48 + d - 0x06f0);
+    else if (d === 0x0623 || d === 0x0625 || d === 0x0622 || d === 0x0671) nc = "ا";
+    else if (d === 0x0649) nc = "ي";
+    else if (d === 0x0629) nc = "ه";
+    if (stripPunct && PUNCT_RE.test(nc)) {
+      if (!lastSpace) { chars.push(" "); map.push(i); lastSpace = true; }
+      continue;
+    }
+    chars.push(nc); map.push(i); lastSpace = false;
+  }
+  while (chars.length && chars[chars.length - 1] === " ") { chars.pop(); map.pop(); }
+  return { norm: chars.join(""), map };
+}
+function normalize(s) { return normBuild(s, false).norm; }
+function normalizeVerify(s) { return normBuild(s, true).norm; }
+
+function uid() { return "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+function formatSize(n) {
+  if (typeof n !== "number" || isNaN(n)) return "";
+  if (n < 1024) return n + " بايت";
+  if (n < 1048576) return (n / 1024).toFixed(1) + " كيلوبايت";
+  return (n / 1048576).toFixed(1) + " ميغابايت";
+}
+function printedPage(book, p) { return p + (parseInt(book.pageOffset, 10) || 0); }
+function citeLine(book, p) {
+  let s = book.title || book.fileName;
+  if (book.author) s += " – " + book.author;
+  if (book.volume) s += " – الجزء " + book.volume;
+  s += " – ص " + printedPage(book, p) + " [صفحة PDF: " + p + "]";
+  return s;
+}
+
+let books = [];
+let indexCancel = false;
+
+async function loadBooks() {
+  try {
+    books = await dbGetAll("books");
+    books.sort((a, b) => (b.created || 0) - (a.created || 0));
+  } catch (e) {
+    books = [];
+    showMsg("lib-msg", "تعذّر قراءة الكتب من التخزين المحلي: " + (e && e.message), "err");
+  }
+}
+
+function fillBookSelects() {
+  let list = "";
+  for (const b of books) list += '<option value="' + b.id + '">' + escapeHtml(b.title || b.fileName) + "</option>";
+  const prevSe = el("se-book").value, prevVf = el("vf-book").value, prevRd = el("rd-book").value;
+  el("se-book").innerHTML = '<option value="">كل الكتب</option>' + list;
+  el("vf-book").innerHTML = '<option value="">كل الكتب</option>' + list;
+  el("rd-book").innerHTML = list || '<option value="">لا توجد كتب بعد</option>';
+  el("se-book").value = prevSe;
+  el("vf-book").value = prevVf;
+  el("rd-book").value = prevRd;
+}
+
+function renderLibrary() {
+  const box = el("lib-list");
+  if (!books.length) {
+    box.innerHTML = '<p class="hint">لم ترفع كتبًا بعد. ارفع ملف PDF من الأعلى، أو أنشئ كتابًا تجريبيًا لتجربة الأدوات.</p>';
+    return;
+  }
+  let html = "";
+  for (const b of books) {
+    const done = b.pageCount > 0 && b.indexedPages >= b.pageCount;
+    let badges = "";
+    if (b.isDemo) badges += '<span class="badge warn">بيانات تجريبية</span>';
+    if (done) badges += '<span class="badge">مفهرس بالكامل</span>';
+    else if (b.indexedPages > 0) badges += '<span class="badge warn">مفهرس جزئيًا: ' + b.indexedPages + " / " + b.pageCount + "</span>";
+    else badges += '<span class="badge warn">غير مفهرس</span>';
+    let miss = "";
+    if (b.missingPages && b.missingPages.length) {
+      miss = '<p class="meta">صفحات بلا نص (مصوّرة غالبًا): ' + b.missingPages.join(", ") + " — لن تظهر في البحث ولا في التحقق.</p>";
+    }
+    html += '<div class="book" data-id="' + b.id + '">'
+      + '<input type="text" data-f="title" value="' + escapeHtml(b.title || "") + '" placeholder="العنوان">'
+      + '<div class="row2">'
+      + '<input type="text" data-f="author" value="' + escapeHtml(b.author || "") + '" placeholder="المؤلف">'
+      + '<input type="text" data-f="volume" value="' + escapeHtml(b.volume || "") + '" placeholder="رقم الجزء">'
+      + "</div>"
+      + '<div class="row2">'
+      + '<input type="number" data-f="pageOffset" value="' + (b.pageOffset || 0) + '" placeholder="فرق الترقيم">'
+      + '<input type="text" data-f="editionNote" value="' + escapeHtml(b.editionNote || "") + '" placeholder="ملاحظة الطبعة">'
+      + "</div>"
+      + '<p class="meta">' + escapeHtml(b.fileName) + " — " + formatSize(b.size) + " — صفحات PDF: " + b.pageCount
+      + " — المفهرس: " + (b.indexedPages || 0) + " — المطبوع = صفحة PDF + " + (b.pageOffset || 0) + badges + "</p>"
+      + miss
+      + '<div class="actions">'
+      + (b.isDemo ? "" : '<button class="btn secondary" data-act="index">' + (done ? "إعادة الفهرسة" : (b.indexedPages > 0 ? "استئناف الفهرسة" : "فهرسة الكتاب")) + "</button>")
+      + '<button class="btn secondary" data-act="open">فتح في القارئ</button>'
+      + '<button class="btn danger" data-act="del">حذف</button>'
+      + "</div></div>";
+  }
+  box.innerHTML = html;
+}
+
+function wireLibrary() {
+  el("lib-list").addEventListener("change", async e => {
+    const f = e.target.getAttribute && e.target.getAttribute("data-f");
+    if (!f) return;
+    const card = e.target.closest && e.target.closest(".book");
+    if (!card) return;
+    const b = books.find(x => x.id === card.getAttribute("data-id"));
+    if (!b) return;
+    b[f] = f === "pageOffset" ? (parseInt(e.target.value, 10) || 0) : e.target.value;
+    try { await dbPut("books", b); } catch (err) { showMsg("lib-msg", "تعذّر حفظ التعديل: " + (err && err.message), "err"); }
+  });
+  el("lib-list").addEventListener("click", async e => {
+    const btn = e.target.closest && e.target.closest("button[data-act]");
+    if (!btn) return;
+    const card = btn.closest(".book");
+    const id = card.getAttribute("data-id");
+    const act = btn.getAttribute("data-act");
+    if (act === "index") indexBook(id);
+    else if (act === "open") { switchTab("reader"); openReader(id, 1); }
+    else if (act === "del") {
+      const b = books.find(x => x.id === id);
+      const label = b ? (b.title || b.fileName) : "";
+      if (!confirm('حذف الكتاب "' + label + '" وكل نصوص صفحاته المحفوظة؟')) return;
+      await deleteBook(id);
+    }
+  });
+  el("lib-files").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+  el("lib-cancel").addEventListener("click", () => { indexCancel = true; });
+  el("lib-demo").addEventListener("click", addDemoBook);
+}
+
+async function addFiles(fileList) {
+  const files = [];
+  for (const f of Array.from(fileList)) {
+    if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") files.push(f);
+  }
+  if (!files.length) { showMsg("lib-msg", "الرجاء اختيار ملفات PDF فقط.", "err"); return; }
+  hideMsg("lib-msg");
+  el("lib-bar-wrap").style.display = "block";
+  let added = 0, skipped = 0;
+  for (let fi = 0; fi < files.length; fi++) {
+    const f = files[fi];
+    el("lib-bar").style.width = Math.round(fi / files.length * 100) + "%";
+    el("lib-status").textContent = "قراءة: " + f.name;
+    if (books.find(b => b.fileName === f.name && b.size === f.size)) { skipped++; continue; }
+    try {
+      const data = await f.arrayBuffer();
+      const id = uid();
+      let pageCount = 0;
+      try {
+        const pdf = await loadPdfDocument(data.slice(0));
+        pageCount = pdf.numPages;
+      } catch (e) {
+        showMsg("lib-msg", "تعذّر قراءة الملف «" + f.name + "»: " + (e && e.message) + " — قد يكون تالفًا أو محميًا بكلمة مرور.", "err");
+        continue;
+      }
+      const b = { id, fileName: f.name, title: f.name.replace(/\.pdf$/i, ""), author: "", volume: "", pageOffset: 0, editionNote: "", size: f.size, pageCount: pageCount, indexedPages: 0, missingPages: [], fileStored: false, isDemo: false, created: Date.now() };
+      await dbPut("files", { bookId: id, data: data });
+      b.fileStored = true;
+      await dbPut("books", b);
+      books.unshift(b);
+      added++;
+    } catch (e) {
+      showMsg("lib-msg", "تعذّر تخزين الملف «" + f.name + "»: " + (e && e.message) + " — قد تكون مساحة التخزين في متصفحك ممتلئة.", "err");
+    }
+  }
+  el("lib-bar-wrap").style.display = "none";
+  el("lib-status").textContent = "";
+  renderLibrary();
+  fillBookSelects();
+  if (added) showMsg("lib-msg", "أُضيف " + added + " كتابًا. الخطوة التالية: اضغط «فهرسة الكتاب» لاستخراج نصوص صفحاته." + (skipped ? " وتم تجاهل " + skipped + " ملف مكرر." : ""), "ok");
+  else if (skipped) showMsg("lib-msg", "هذه الملفات مضافة مسبقًا في مكتبتك ولم يُضف شيء.", "info");
+}
+
+async function indexBook(id) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  if (b.isDemo) { showMsg("lib-msg", "الكتاب التجريبي مفهرس مسبقًا ولا يحتاج فهرسة.", "info"); return; }
+  indexCancel = false;
+  hideMsg("lib-msg");
+  el("lib-cancel").style.display = "";
+  el("lib-bar-wrap").style.display = "block";
+  el("lib-bar").style.width = "0%";
+  let pdf;
+  try {
+    showMsg("lib-msg", "جارٍ تحضير الملف...", "info");
+    const rec = await dbGet("files", id);
+    if (!rec || !rec.data) throw new Error("ملف الكتاب غير محفوظ في المتصفح — احذف الكتاب وأعد رفع الملف");
+    pdf = await loadPdfDocument(rec.data.slice(0));
+    b.pageCount = pdf.numPages;
+  } catch (e) {
+    el("lib-bar-wrap").style.display = "none";
+    el("lib-cancel").style.display = "none";
+    showMsg("lib-msg", "تعذّر فتح الملف: " + (e && e.message), "err");
+    return;
+  }
+  b.missingPages = b.missingPages || [];
+  const start = (b.indexedPages || 0) + 1;
+  if (start > b.pageCount) {
+    showMsg("lib-msg", "هذا الكتاب مفهرس بالكامل مسبقًا (" + b.pageCount + " صفحة).", "info");
+    el("lib-cancel").style.display = "none";
+    el("lib-bar-wrap").style.display = "none";
+    return;
+  }
+  showMsg("lib-msg", "تبدأ الفهرسة من صفحة " + start + (start > 1 ? " (استئناف)" : "") + "...", "info");
+  try {
+    for (let p = start; p <= b.pageCount; p++) {
+      if (indexCancel) {
+        b.indexedPages = p - 1;
+        await dbPut("books", b);
+        showMsg("lib-msg", "أُلغيت الفهرسة عند صفحة " + (p - 1) + " — يمكنك الاستئناف لاحقًا من نفس الموضع.", "info");
+        renderLibrary();
+        el("lib-cancel").style.display = "none";
+        el("lib-bar-wrap").style.display = "none";
+        return;
+      }
+      try {
+        const r = await pdfPageText(pdf, p);
+        if (r.empty) {
+          if (b.missingPages.indexOf(p) < 0) b.missingPages.push(p);
+        } else {
+          await dbPut("pages", { bookId: id, page: p, orig: r.text, norm: normalizeVerify(r.text) });
+        }
+      } catch (err) {
+        if (b.missingPages.indexOf(p) < 0) b.missingPages.push(p);
+      }
+      b.indexedPages = p;
+      el("lib-bar").style.width = Math.round(p / b.pageCount * 100) + "%";
+      el("lib-status").textContent = "فهرسة صفحة " + p + " من " + b.pageCount;
+      if (p % 10 === 0) await dbPut("books", b);
+      await sleep(0);
+    }
+    b.missingPages.sort((x, y) => x - y);
+    b.indexedPages = b.pageCount;
+    await dbPut("books", b);
+    showMsg("lib-msg", "اكتملت الفهرسة: " + b.pageCount + " صفحة." + (b.missingPages.length ? " تنبيه: " + b.missingPages.length + " صفحة بلا نص (مصوّرة على الأرجح) ولن تظهر في البحث ولا في التحقق." : ""), b.missingPages.length ? "info" : "ok");
+  } catch (e) {
+    showMsg("lib-msg", "توقفت الفهرسة بسبب خطأ في التخزين: " + (e && e.message) + " — يمكنك الاستئناف من نفس الموضع.", "err");
+    try { await dbPut("books", b); } catch (_) {}
+  }
+  renderLibrary();
+  fillBookSelects();
+  el("lib-cancel").style.display = "none";
+  el("lib-bar-wrap").style.display = "none";
+  el("lib-status").textContent = "";
+}
+
+async function deleteBook(id) {
+  try {
+    await dbDel("books", id);
+    await dbDel("files", id);
+    const db = await openDb();
+    const store = db.transaction("pages", "readwrite").objectStore("pages");
+    const keys = await prom(store.index("bookId").getAllKeys(id));
+    for (const k of keys) store.delete(k);
+    books = books.filter(b => b.id !== id);
+    renderLibrary();
+    fillBookSelects();
+    showMsg("lib-msg", "حُذف الكتاب وكل نصوص صفحاته.", "ok");
+  } catch (e) {
+    showMsg("lib-msg", "تعذّر الحذف: " + (e && e.message), "err");
+  }
+}
+
+const SEARCH_PREFIXES = ["وال", "فال", "بال", "كال", "ال", "و", "ف", "ب", "ل", "ك"];
+const SEARCH_SUFFIXES = ["ها", "هم", "هن", "نا", "ني", "ون", "ين", "ات", "ك", "ه"];
+function stripAffixes(w) {
+  let s = w, changed = true;
+  while (changed && s.length > 3) {
+    changed = false;
+    for (const p of SEARCH_PREFIXES) {
+      if (s.indexOf(p) === 0 && s.length - p.length >= 3) { s = s.slice(p.length); changed = true; break; }
+    }
+    if (changed) continue;
+    for (const sf of SEARCH_SUFFIXES) {
+      if (s.lastIndexOf(sf) === s.length - sf.length && s.length - sf.length >= 3) { s = s.slice(0, s.length - sf.length); changed = true; break; }
+    }
+  }
+  return s;
+}
+function tokenPos(norm, word, expanded) {
+  let pos = 0;
+  for (const t of norm.split(" ")) {
+    if (expanded ? t.indexOf(word) >= 0 : t === word) return pos;
+    pos += t.length + 1;
+  }
+  return -1;
+}
+async function searchCorpus(corpus, q, mode, expanded) {
+  const qn = normalizeVerify(q);
+  const hits = [];
+  if (!qn) return { qn: qn, hits: hits };
+  let words = qn.split(" ").filter(Boolean);
+  if (expanded) words = words.map(stripAffixes);
+  const effMode = expanded ? "and" : mode;
+  for (const pg of corpus) {
+    if (effMode === "phrase") {
+      let idx = pg.norm.indexOf(qn);
+      while (idx >= 0 && hits.length < 500) {
+        hits.push({ pg: pg, i: idx, len: qn.length });
+        idx = pg.norm.indexOf(qn, idx + qn.length);
+      }
+      if (hits.length >= 500) break;
+    } else {
+      const tokens = pg.norm.split(" ");
+      const ok = words.every(w => tokens.some(t => (expanded ? t.indexOf(w) >= 0 : t === w)));
+      if (ok) {
+        const pos = tokenPos(pg.norm, words[0], expanded);
+        if (pos >= 0 && hits.length < 500) hits.push({ pg: pg, i: pos, len: words[0].length });
+      }
+    }
+  }
+  return { qn: qn, hits: hits };
+}
+function origFromMap(orig, map, i, len) {
+  if (!map || !map.length || i >= map.length) return "";
+  const s = map[Math.min(i, map.length - 1)];
+  const e = map[Math.min(i + len - 1, map.length - 1)] + 1;
+  return orig.slice(s, e);
+}
+function snippetHtml(orig, map, i, len) {
+  const s = map[Math.min(i, map.length - 1)];
+  const e = map[Math.min(i + len - 1, map.length - 1)] + 1;
+  const ctxN = 45;
+  const a = Math.max(0, s - ctxN), b = Math.min(orig.length, e + ctxN);
+  return (a > 0 ? "… " : "") + escapeHtml(orig.slice(a, s)) + "<mark>" + escapeHtml(orig.slice(s, e)) + "</mark>" + escapeHtml(orig.slice(e, b)) + (b < orig.length ? " …" : "");
+}
+function resultCardHtml(book, pg, i, len) {
+  const built = normBuild(pg.orig, true);
+  return '<div class="result">'
+    + '<div class="cite">' + escapeHtml(citeLine(book, pg.page)) + (book.editionNote ? " — " + escapeHtml(book.editionNote) : "") + "</div>"
+    + '<div class="snippet">' + snippetHtml(pg.orig, built.map, i, len) + "</div>"
+    + '<div style="margin-top:8px;"><button class="btn small secondary" data-open-book="' + book.id + '" data-open-page="' + pg.page + '">فتح الصفحة في القارئ</button></div>'
+    + "</div>";
+}
+async function runSearch() {
+  const q = el("se-q").value.trim();
+  const modeEl = document.querySelector('input[name="se-mode"]:checked');
+  const mode = modeEl ? modeEl.value : "phrase";
+  const expanded = !!el("se-expanded").checked;
+  const bookId = el("se-book").value;
+  const from = parseInt(el("se-from").value, 10), to = parseInt(el("se-to").value, 10);
+  const box = el("se-results");
+  box.innerHTML = "";
+  hideMsg("se-msg");
+  if (!q) { showMsg("se-msg", "اكتب كلمة أو عبارة للبحث أولًا.", "info"); return; }
+  let corpus;
+  try { corpus = await dbGetAll("pages"); }
+  catch (e) { showMsg("se-msg", "تعذّر قراءة النصوص المفهرسة من التخزين المحلي: " + (e && e.message), "err"); return; }
+  if (!corpus.length) { showMsg("se-msg", "لا توجد نصوص مفهرسة بعد — ارفع كتابًا من تبويب «مكتبتي» واضغط «فهرسة الكتاب».", "info"); return; }
+  if (bookId) corpus = corpus.filter(p => p.bookId === bookId);
+  if (!isNaN(from) && from > 0) corpus = corpus.filter(p => p.page >= from);
+  if (!isNaN(to) && to > 0) corpus = corpus.filter(p => p.page <= to);
+  if (!corpus.length) { showMsg("se-msg", "لا توجد صفحات مفهرسة ضمن النطاق المحدد.", "info"); return; }
+  el("se-bar-wrap").style.display = "block";
+  el("se-bar").style.width = "0%";
+  let hits = [];
+  for (let i = 0; i < corpus.length; i += 20) {
+    const chunk = corpus.slice(i, i + 20);
+    const r = await searchCorpus(chunk, q, mode, expanded);
+    hits = hits.concat(r.hits);
+    el("se-bar").style.width = Math.round(Math.min(i + 20, corpus.length) / corpus.length * 100) + "%";
+    el("se-status").textContent = "فحص " + Math.min(i + 20, corpus.length) + " من " + corpus.length + " صفحة...";
+    await sleep(0);
+  }
+  el("se-bar-wrap").style.display = "none";
+  el("se-status").textContent = "";
+  if (!hits.length) { showMsg("se-msg", "لا نتائج في النطاق المحدد." + (expanded ? " جرّب إيقاف «البحث الموسّع» أو عدّل العبارة." : ""), "info"); return; }
+  showMsg("se-msg", "عدد النتائج: " + hits.length + (hits.length >= 500 ? " (أوقفتُ العرض عند 500 نتيجة)" : ""), "ok");
+  let html = "";
+  for (const h of hits) {
+    const book = books.find(b => b.id === h.pg.bookId);
+    if (!book) continue;
+    html += resultCardHtml(book, h.pg, h.i, h.len);
+  }
+  box.innerHTML = html;
+}
+
+/* ==== فاصل التقسيم: نهاية الجزء الأول وبداية الجزء الثاني ==== */
+
+const readerState = { bookId: "", page: 1 };
+let rdImageShown = false;
+async function openReader(bookId, page) {
+  readerState.bookId = bookId;
+  readerState.page = page || 1;
+  rdImageShown = false;
+  el("rd-canvas").style.display = "none";
+  el("rd-img-btn").textContent = "🖼️ عرض صورة الصفحة";
+  hideMsg("rd-msg");
+  el("rd-book").value = bookId;
+  await renderReaderPage();
+}
+async function renderReaderPage() {
+  const b = books.find(x => x.id === readerState.bookId);
+  if (!b) {
+    el("rd-text").textContent = "";
+    el("rd-cite").textContent = "";
+    showMsg("rd-msg", "اختر كتابًا من القائمة أولًا.", "info");
+    return;
+  }
+  if (readerState.page < 1) readerState.page = 1;
+  if (readerState.page > b.pageCount) readerState.page = b.pageCount;
+  let pg = null;
+  try { pg = await dbGet("pages", [b.id, readerState.page]); }
+  catch (e) { showMsg("rd-msg", "تعذّر قراءة الصفحة من التخزين المحلي: " + (e && e.message), "err"); return; }
+  el("rd-page").value = readerState.page;
+  el("rd-cite").textContent = citeLine(b, readerState.page);
+  if (!pg) {
+    const missing = (b.missingPages || []).indexOf(readerState.page) >= 0;
+    el("rd-text").textContent = missing
+      ? "لا يوجد نص مستخرج لهذه الصفحة (مصوّرة على الأرجح) — اعرض صورة الصفحة أدناه لقراءتها بنفسك."
+      : "لا يوجد نص محفوظ لهذه الصفحة — ربما لم تُفهرس بعد. اذهب إلى «مكتبتي» واضغط «فهرسة الكتاب».";
+    return;
+  }
+  el("rd-text").textContent = pg.orig;
+}
+async function togglePageImage() {
+  const b = books.find(x => x.id === readerState.bookId);
+  if (!b) { showMsg("rd-msg", "اختر كتابًا أولًا.", "info"); return; }
+  const cv = el("rd-canvas");
+  if (rdImageShown) {
+    cv.style.display = "none";
+    rdImageShown = false;
+    el("rd-img-btn").textContent = "🖼️ عرض صورة الصفحة";
+    return;
+  }
+  if (b.isDemo) { showMsg("rd-msg", "الكتاب التجريبي ليس له ملف PDF أصلي — لا توجد صورة صفحة.", "info"); return; }
+  try {
+    showMsg("rd-msg", "جارٍ رسم صورة الصفحة...", "info");
+    const rec = await dbGet("files", b.id);
+    if (!rec || !rec.data) throw new Error("ملف الكتاب غير محفوظ في المتصفح — أعد رفع الملف من «مكتبتي»");
+    const pdf = await loadPdfDocument(rec.data.slice(0));
+    const page = await pdf.getPage(Math.min(readerState.page, pdf.numPages));
+    const vp0 = page.getViewport({ scale: 1 });
+    const scale = Math.min(2, Math.max(1, 700 / vp0.width));
+    const vp = page.getViewport({ scale: scale });
+    const ctx = cv.getContext("2d");
+    cv.width = vp.width;
+    cv.height = vp.height;
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    cv.style.display = "block";
+    rdImageShown = true;
+    el("rd-img-btn").textContent = "إخفاء صورة الصفحة";
+    hideMsg("rd-msg");
+  } catch (e) {
+    showMsg("rd-msg", "تعذّر عرض صورة الصفحة: " + (e && e.message), "err");
+  }
+}
+function parsePageList(str, maxPage) {
+  const out = [];
+  const parts = String(str || "").split(/[,،\s]+/);
+  for (const p of parts) {
+    if (!p) continue;
+    const n = parseInt(p, 10);
+    if (isNaN(n) || n < 1) continue;
+    if (maxPage && n > maxPage) continue;
+    if (out.indexOf(n) < 0) out.push(n);
+  }
+  return out.sort((a, b) => a - b);
+}
+function getExtractPages() {
+  const b = books.find(x => x.id === el("rd-book").value);
+  if (!b) { showMsg("ex-msg", "اختر كتابًا من قائمة القارئ أولًا.", "err"); return null; }
+  const modeEl = document.querySelector('input[name="ex-mode"]:checked');
+  const mode = modeEl ? modeEl.value : "one";
+  let pages = [];
+  if (mode === "one") {
+    const n = parseInt(el("ex-one").value, 10);
+    if (!n || n < 1 || n > b.pageCount) { showMsg("ex-msg", "رقم صفحة غير صحيح — الحد الأقصى " + b.pageCount + ".", "err"); return null; }
+    pages = [n];
+  } else if (mode === "range") {
+    const f = parseInt(el("ex-from").value, 10), t = parseInt(el("ex-to").value, 10);
+    if (!f || !t || f < 1 || t < f || t > b.pageCount) { showMsg("ex-msg", "نطاق غير صحيح — يجب أن يكون بين 1 و " + b.pageCount + " وأن تكون «من» أصغر من «إلى».", "err"); return null; }
+    for (let i = f; i <= t; i++) pages.push(i);
+  } else {
+    pages = parsePageList(el("ex-list").value, b.pageCount);
+    if (!pages.length) { showMsg("ex-msg", "اكتب أرقام صفحات مفصولة بفاصلة، مثل: 5,12,18", "err"); return null; }
+  }
+  return { b: b, pages: pages };
+}
+async function buildExtractText() {
+  const r = getExtractPages();
+  if (!r) return null;
+  const parts = [];
+  const missing = [];
+  for (const p of r.pages) {
+    let pg = null;
+    try { pg = await dbGet("pages", [r.b.id, p]); } catch (e) { pg = null; }
+    parts.push("— " + citeLine(r.b, p) + " —\n" + (pg ? pg.orig : "[لا يوجد نص مستخرج لهذه الصفحة — مصوّرة على الأرجح]"));
+    if (!pg) missing.push(p);
+  }
+  return { text: parts.join("\n\n"), missing: missing, b: r.b, pages: r.pages };
+}
+async function copyText(text, msgId) {
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      showMsg(msgId, "نُسخ النص إلى الحافظة.", "ok");
+      return;
+    }
+    throw new Error("لا توجد واجهة حافظة");
+  } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) showMsg(msgId, "نُسخ النص إلى الحافظة.", "ok");
+      else throw new Error("فشل أمر النسخ");
+    } catch (e2) {
+      showMsg(msgId, "تعذّر النسخ التلقائي — حدّد النص وانسخه يدويًا.", "err");
+    }
+  }
+}
+function downloadTxt(name, text) {
+  try {
+    const blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 500);
+  } catch (e) {
+    showMsg("ex-msg", "تعذّر تنزيل الملف: " + (e && e.message), "err");
+  }
+}
+
+function makeSegments(qn, n) {
+  const ws = qn.split(" ").filter(Boolean);
+  const segs = [];
+  for (let i = 0; i < ws.length; i += n) {
+    const chunk = ws.slice(i, i + n);
+    if (chunk.length >= 3) segs.push(chunk.join(" "));
+  }
+  return segs;
+}
+function stripEdgeDigits(norm) {
+  const toks = norm.split(" ");
+  let i = 0;
+  while (i < toks.length && /^[\d]+$/.test(toks[i])) i++;
+  let j = toks.length - 1;
+  while (j > i && /^[\d]+$/.test(toks[j])) j--;
+  const lead = toks.slice(0, i).join(" ").length + (i > 0 ? 1 : 0);
+  const end = toks.slice(0, j + 1).join(" ").length;
+  return { clean: norm.slice(lead, end), lead: lead };
+}
+function verifyCore(pagesArr, qn) {
+  const sorted = pagesArr.slice().sort((a, b) => {
+    if (a.bookId < b.bookId) return -1;
+    if (a.bookId > b.bookId) return 1;
+    return a.page - b.page;
+  });
+  const hits = [], crossHits = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const pg = sorted[i];
+    let idx = pg.norm.indexOf(qn);
+    while (idx >= 0) {
+      hits.push({ pg: pg, idx: idx });
+      idx = pg.norm.indexOf(qn, idx + qn.length);
+    }
+    const nxt = sorted[i + 1];
+    if (nxt && nxt.bookId === pg.bookId && nxt.page === pg.page + 1) {
+      const variants = [{ aN: pg.norm, bN: nxt.norm, bOff: 0 }];
+      const aE = stripEdgeDigits(pg.norm), bE = stripEdgeDigits(nxt.norm);
+      if ((aE.clean !== pg.norm || bE.clean !== nxt.norm) && aE.clean && bE.clean) {
+        variants.push({ aN: aE.clean, bN: bE.clean, aOff: aE.lead, bOff: bE.lead });
+      }
+      for (const v of variants) {
+        const joined = v.aN + " " + v.bN;
+        const j = v.aN.length;
+        let x = joined.indexOf(qn);
+        let found = false;
+        while (x >= 0) {
+          if (x < j && x + qn.length > j + 1) {
+            const lenA = j - x;
+            crossHits.push({ a: pg, b: nxt, aIdx: x + (v.aOff || 0), lenA: lenA, bIdx: v.bOff, lenB: qn.length - lenA - 1 });
+            found = true;
+          }
+          x = joined.indexOf(qn, x + 1);
+        }
+        if (found) break;
+      }
+    }
+  }
+  return { hits: hits, crossHits: crossHits };
+}
+function verifySegments(pagesArr, qn, cap) {
+  const segs = makeSegments(qn, 6);
+  const found = [];
+  for (const seg of segs) {
+    for (const pg of pagesArr) {
+      let idx = pg.norm.indexOf(seg);
+      while (idx >= 0 && found.length < cap) {
+        found.push({ seg: seg, pg: pg, idx: idx });
+        idx = pg.norm.indexOf(seg, idx + seg.length);
+      }
+      if (found.length >= cap) break;
+    }
+    if (found.length >= cap) break;
+  }
+  return found;
+}
+function verifyHitHtml(book, pg, idx, len) {
+  const built = normBuild(pg.orig, true);
+  const portion = origFromMap(pg.orig, built.map, idx, len);
+  return '<div class="result">'
+    + '<div class="cite">' + escapeHtml(citeLine(book, pg.page)) + "</div>"
+    + '<div class="snippet">' + snippetHtml(pg.orig, built.map, idx, len) + "</div>"
+    + '<div style="margin-top:8px;"><button class="btn small secondary" data-open-book="' + book.id + '" data-open-page="' + pg.page + '">فتح الصفحة في القارئ</button></div>'
+    + "</div>";
+}
+function verifyCrossHtml(book, c) {
+  const a = c.a, b = c.b;
+  const mapA = normBuild(a.orig, true).map;
+  const mapB = normBuild(b.orig, true).map;
+  const partA = origFromMap(a.orig, mapA, c.aIdx, c.lenA);
+  const partB = origFromMap(b.orig, mapB, c.bIdx, c.lenB);
+  return '<div class="result">'
+    + '<div class="cite">' + escapeHtml(citeLine(book, a.page)) + " ⟷ " + escapeHtml(citeLine(book, b.page)) + "</div>"
+    + '<div class="snippet">' + escapeHtml(partA) + " ⋯ " + escapeHtml(partB) + "</div>"
+    + '<div style="margin-top:8px;">'
+    + '<button class="btn small secondary" data-open-book="' + book.id + '" data-open-page="' + a.page + '">فتح الصفحة الأولى</button> '
+    + '<button class="btn small secondary" data-open-book="' + book.id + '" data-open-page="' + b.page + '">فتح الصفحة التالية</button>'
+    + "</div></div>";
+}
+function verifySegHtml(book, pg, idx, seg) {
+  const built = normBuild(pg.orig, true);
+  return '<div class="seg">'
+    + '<div class="cite">' + escapeHtml(citeLine(book, pg.page)) + "</div>"
+    + '<div class="snippet">' + snippetHtml(pg.orig, built.map, idx, seg.length) + "</div>"
+    + "</div>";
+}
+async function runVerify() {
+  const q = el("vf-text").value.trim();
+  const box = el("vf-results");
+  box.innerHTML = "";
+  hideMsg("vf-msg");
+  if (!q) { showMsg("vf-msg", "الصق النص المراد التحقق منه أولًا.", "info"); return; }
+  const qn = normalizeVerify(q);
+  if (qn.split(" ").filter(Boolean).length < 4) { showMsg("vf-msg", "النص قصير جدًا للتحقق — الصق جملة من أربع كلمات فأكثر.", "err"); return; }
+  const bookId = el("vf-book").value;
+  const from = parseInt(el("vf-from").value, 10), to = parseInt(el("vf-to").value, 10);
+  let pages;
+  try { pages = await dbGetAll("pages"); }
+  catch (e) { showMsg("vf-msg", "تعذّر قراءة النصوص من التخزين المحلي: " + (e && e.message), "err"); return; }
+  if (bookId) pages = pages.filter(p => p.bookId === bookId);
+  if (!isNaN(from) && from > 0) pages = pages.filter(p => p.page >= from);
+  if (!isNaN(to) && to > 0) pages = pages.filter(p => p.page <= to);
+  if (!pages.length) { showMsg("vf-msg", "لا توجد نصوص مفهرسة في النطاق المحدد — ارفع كتابًا وافهرسه أولًا من «مكتبتي».", "info"); return; }
+  el("vf-bar-wrap").style.display = "block";
+  el("vf-bar").style.width = "0%";
+  const r = verifyCore(pages, qn);
+  el("vf-bar").style.width = "60%";
+  await sleep(0);
+  if (r.hits.length || r.crossHits.length) {
+    el("vf-bar-wrap").style.display = "none";
+    const total = r.hits.length + r.crossHits.length;
+    let html = '<div class="msg ok" style="display:block;">وُجد تطابق كامل بعد التطبيع في ' + total + " موضعًا. هذا يعني وجود النص حرفيًا في هذه الملفات المرفوعة فقط، ولا يعني صحته (حديثًا أو أثرًا) ولا نسبته إلى المؤلف الأصلي.</div>";
+    for (const h of r.hits) {
+      const book = books.find(b => b.id === h.pg.bookId);
+      if (book) html += verifyHitHtml(book, h.pg, h.idx, qn.length);
+    }
+    for (const c of r.crossHits) {
+      const book = books.find(b => b.id === c.a.bookId);
+      if (book) html += verifyCrossHtml(book, c);
+    }
+    box.innerHTML = html;
+    return;
+  }
+  el("vf-bar").style.width = "90%";
+  await sleep(0);
+  const found = verifySegments(pages, qn, 100);
+  el("vf-bar-wrap").style.display = "none";
+  showMsg("vf-msg", "لم أعثر على النص في المصادر المرفوعة.", "info");
+  let html = '<div class="msg info" style="display:block;">تحليل مساعد فقط وليس دليلًا: هذه مقاطع من نصك وُجدت منفردة في المصادر. التطابق الجزئي لا يؤكد نقل النص من هذه الكتب.</div>';
+  if (found.length) {
+    for (const f of found) {
+      const book = books.find(b => b.id === f.pg.bookId);
+      if (book) html += verifySegHtml(book, f.pg, f.idx, f.seg);
+    }
+  } else {
+    html += '<div class="msg info" style="display:block;">ولم يُوجد أي مقطع من مقاطع نصك في المصادر المرفوعة.</div>';
+  }
+  box.innerHTML = html;
+}
+
+const DEMO_PAGES = [
+  "## مقدمة\nهذا الكتاب التجريبي نص اصطناعي وُلِّد لأغراض اختبار الأداة، وليس منقولًا من أي كتاب حقيقي.\nالتأني في القراءة يفتح للقارئ أبواب الفهم، والعجلة تُضيّع المعنى.",
+  "## باب المذاكرة\nقال مُحَمَّدٌ الطالب: أثمرت المذاكرة المبكرة ثمرة عظيمة في الاختبار.\nومن نظّم وقته نال ما يتمناه من الدرجات العالية.",
+  "## أرقام تجريبية\nبلغ عدد الطلاب المسجلين ١٢٣ طالبًا في هذه الدورة.\nوطُبعت هذه النسخة سنة ١٤٥٠هـ في ٥٠ يومًا.",
+  "## باب الخاتمة\nتحدث المؤلف في هذا الباب عن أثر الاستغفار في حياة الإنسان.\nوخلاصة القول أن التوبة تجلب الرزق",
+  "وتفتح الأبواب المغلقة، وتنشر المحبة بين القلوب.\nوهنا تنتهي الفقرة الممتدة بين صفحتين في هذا الكتاب التجريبي.",
+  "## فهرس الكتاب التجريبي\nباب المذاكرة ... 2\nباب الخاتمة ... 4\nهذا الفهرس اصطناعي ولا يحيل إلى أي كتاب حقيقي."
+];
+async function addDemoBook() {
+  if (books.find(b => b.isDemo)) { showMsg("lib-msg", "الكتاب التجريبي موجود مسبقًا في مكتبتك.", "info"); return; }
+  const id = uid();
+  const b = { id, fileName: "كتاب-تجريبي.pdf", title: "كتاب تجريبي (بيانات اصطناعية)", author: "مولِّد اختبار", volume: "1", pageOffset: 5, editionNote: "بيانات اصطناعية وُلِّدت داخل الأداة للاختبار — ليست من أي كتاب حقيقي", size: 0, pageCount: DEMO_PAGES.length, indexedPages: DEMO_PAGES.length, missingPages: [], fileStored: false, isDemo: true, created: Date.now() };
+  try {
+    await dbPut("books", b);
+    for (let i = 0; i < DEMO_PAGES.length; i++) {
+      await dbPut("pages", { bookId: id, page: i + 1, orig: DEMO_PAGES[i], norm: normalizeVerify(DEMO_PAGES[i]) });
+    }
+    books.unshift(b);
+    renderLibrary();
+    fillBookSelects();
+    showMsg("lib-msg", "أُنشئ الكتاب التجريبي (" + DEMO_PAGES.length + " صفحات اصطناعية). استخدمه لتجربة البحث ومدقّق النقل. ملاحظة: الرقم المطبوع = صفحة PDF + 5.", "ok");
+  } catch (e) {
+    showMsg("lib-msg", "تعذّر إنشاء الكتاب التجريبي: " + (e && e.message), "err");
+  }
+}
+
+function switchTab(name) {
+  const tabs = ["library", "search", "reader", "verifier"];
+  for (const t of tabs) el("tab-" + t).classList.toggle("hidden", t !== name);
+  const btns = document.querySelectorAll("nav button");
+  for (const btn of btns) btn.classList.toggle("active", btn.getAttribute("data-tab") === name);
+  try { window.scrollTo(0, 0); } catch (_) {}
+}
+function wireOpenButtons(boxId) {
+  el(boxId).addEventListener("click", e => {
+    const btn = e.target.closest && e.target.closest("button[data-open-book]");
+    if (!btn) return;
+    switchTab("reader");
+    openReader(btn.getAttribute("data-open-book"), parseInt(btn.getAttribute("data-open-page"), 10) || 1);
+  });
+}
+function init() {
+  document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"))));
+  wireLibrary();
+  wireOpenButtons("se-results");
+  wireOpenButtons("vf-results");
+  el("se-go").addEventListener("click", runSearch);
+  el("se-q").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
+  el("rd-book").addEventListener("change", () => { if (el("rd-book").value) openReader(el("rd-book").value, 1); });
+  el("rd-go").addEventListener("click", () => {
+    const b = books.find(x => x.id === el("rd-book").value);
+    if (!b) { showMsg("rd-msg", "اختر كتابًا أولًا.", "info"); return; }
+    const n = parseInt(el("rd-page").value, 10);
+    if (!n || n < 1 || n > b.pageCount) { showMsg("rd-msg", "رقم صفحة غير صحيح — من 1 إلى " + b.pageCount + ".", "err"); return; }
+    openReader(b.id, n);
+  });
+  el("rd-prev").addEventListener("click", () => { if (readerState.bookId && readerState.page > 1) openReader(readerState.bookId, readerState.page - 1); });
+  el("rd-next").addEventListener("click", () => {
+    const b = books.find(x => x.id === readerState.bookId);
+    if (b && readerState.page < b.pageCount) openReader(readerState.bookId, readerState.page + 1);
+  });
+  el("rd-cite-copy").addEventListener("click", async () => { await copyText(el("rd-cite").textContent, "rd-msg"); });
+  el("rd-img-btn").addEventListener("click", togglePageImage);
+  document.querySelectorAll('input[name="ex-mode"]').forEach(r => r.addEventListener("change", () => {
+    const modeEl = document.querySelector('input[name="ex-mode"]:checked');
+    const mode = modeEl ? modeEl.value : "one";
+    el("ex-one").classList.toggle("hidden", mode !== "one");
+    el("ex-list").classList.toggle("hidden", mode !== "list");
+    el("ex-range").classList.toggle("hidden", mode !== "range");
+  }));
+  el("ex-copy").addEventListener("click", async () => {
+    const r = await buildExtractText();
+    if (r) {
+      await copyText(r.text, "ex-msg");
+      if (r.missing.length) showMsg("ex-msg", "نُسخ النص، مع تنبيه: الصفحات " + r.missing.join(", ") + " بلا نص مستخرج (مصوّرة).", "info");
+    }
+  });
+  el("ex-download").addEventListener("click", async () => {
+    const r = await buildExtractText();
+    if (!r) return;
+    const ps = r.pages.length === 1 ? "صفحة-" + r.pages[0] : "صفحات-" + r.pages[0] + "-" + r.pages[r.pages.length - 1];
+    downloadTxt((r.b.title || r.b.fileName) + " - " + ps + ".txt", r.text);
+    if (r.missing.length) showMsg("ex-msg", "بدأ التنزيل، مع تنبيه: الصفحات " + r.missing.join(", ") + " بلا نص مستخرج (مصوّرة).", "info");
+    else showMsg("ex-msg", "بدأ تنزيل الملف النصي (" + r.pages.length + " صفحة).", "ok");
+  });
+  el("vf-go").addEventListener("click", runVerify);
+  loadBooks().then(() => { renderLibrary(); fillBookSelects(); });
+}
+
+if (typeof window !== "undefined" && window.__BAAHITH_NO_INIT__ !== true && typeof document !== "undefined" && document.getElementById && document.getElementById("lib-files")) {
+  init();
+}
+</script>
+</body>
+</html>
+<!-- END-OF-FILE -->
